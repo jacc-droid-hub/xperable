@@ -166,14 +166,17 @@ helper code and make a same-boot retry miss. See
 SM8250 Device Setup (Xperia 5 II / SOG02)
 ------------------------------------------
 
-Supported devices (both tested and confirmed with the same q51 target,
+Supported devices (all tested and confirmed with the same q51 target,
 LinuxLoader blob and memory layout ``D = 0x100000``):
 
 - Sony Xperia 5 II **SOG02** (``pdx206``, KDDI/au, SM8250), firmware
   ``58.0.C.11.160``
 - Sony Xperia 5 II **XQ-AS62** (SM8250), firmware ``58.0.A.28.51``
+- Sony Xperia 5 II **A002SO** (SoftBank JP, SM8250), bootloader from
+  ``58.0.D.3.144`` (also confirmed on A002SO cross-flashed to **XQ-AS42**
+  ``58.2.A.10.163`` via ``58.0.D.3.144`` boot-only downgrade)
 
-Bootloader version on both:
+Bootloader version on all:
 
 ::
 
