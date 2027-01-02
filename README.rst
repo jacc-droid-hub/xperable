@@ -182,9 +182,10 @@ Bootloader version on all:
 
   1320-2827_X_Boot_SM8250_LA1.0.1_Q_51
 
-Other SM8250 models (Xperia 1 II / Xperia Pro) and newer platforms (Xperia 5
-III, Xperia 10 series) are not covered by the q51 target and need a separate
-port; see ``docs/PORTING-GUIDE.md``.
+Other SM8250 models and newer platforms (Xperia 5 III, Xperia 10 series) are
+not covered by the q51 target and need a separate port; see
+``docs/PORTING-GUIDE.md``. The Xperia 1 II SO-51A is covered by the separate
+``q44a`` target below (bootloader ``LA1.0_Q_44-A``).
 
 Unlike the Yoshino p114 target, SOG02 does **not** require an old XFL
 downgrade: the exploit works with the stock 58.0 firmware bootloader. Only the
@@ -299,6 +300,71 @@ There are two distinct causes on Xperia 5 II:
    exploit's ``oem unlock X`` first. If you flashed or booted modified
    boot/vbmeta images, also restore stock firmware matching the installed
    build.
+
+
+SM8250 Device Setup (Xperia 1 II / SO-51A, q44a)
+------------------------------------------------
+
+The ``q44a`` target supports the Sony Xperia 1 II docomo **SO-51A**
+(``pdx203``, SM8250) bootloader
+``1320-2827_X_Boot_SM8250_LA1.0_Q_44-A`` from firmware ``58.0.B.8.107``
+(Android 10). Verified on device (2026-12-29).
+
+The latest SO-51A firmware (``58.2.B.0.520``) ships bootloader
+``..._LA2.0.1_S_204``, which uses 16 MB fastboot RX/TX buffers and cannot be
+reached with the exploit. To use q44a, flash only the ``boot/`` directory of
+``58.0.B.8.107`` (bootloader-only flash via Newflasher in flash mode), reboot
+into the Q-44-A fastboot and run the standard two-step flow below.
+
+Firmware files and blobs
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+Sony firmware-derived binaries are not shipped in this repository. Extract
+``LinuxLoader-q44a.pe`` from the SO-51A ``58.0.B.8.107`` bootloader: place
+``bootloader_X_BOOT_SM8250_LA1_0_Q_44_A_X-FLASH-ALL-A4E9.sin`` (or the
+``*-85E3.sin`` / ``*-5DC1.sin`` variants) in ``boot/`` and run
+``make LinuxLoader-q44a.pe`` (override with
+``make Q44A_SIN=boot/<name>.sin LinuxLoader-q44a.pe``). Expected SHA-256 of
+the verified PE:
+``57bf62243506531bc8681064a8b6655683d26234086e0dccd98edba8c72515a0``.
+
+Usage on SO-51A
+^^^^^^^^^^^^^^^
+
+::
+
+  # 1. Distance probe (expect distance = 0x104904, D = 0x100000)
+  $ ./xperable -B -U -3
+
+  # 2. Reboot into a fresh fastboot. test3 fills the low LinuxLoader region
+  #    (RVA 0x0..0x4fff) with probe blocks, sets state+0x38 (0xb3f88) to the
+  #    module base and leaves its 0x4904 block in the i-cache, so test4 must
+  #    NOT run in the same boot as test3 or as a previous (failed) attempt.
+  $ fastboot reboot-bootloader   # may boot Android here; then: adb reboot bootloader
+                                 # or force reboot (Power+VolUp), hold VolUp for fastboot
+
+  # 3. Patch LinuxLoader in RAM (defaults: offset=0x80004, size=0x105000)
+  $ ./xperable -v -v -v -V -V -B -U -4
+
+  # 4. Only after "patched successfully": unlock + reboot (do not reboot
+  #    in between, the RAM patch is volatile)
+  $ ./xperable -c "oem unlock Y" -1 -c reboot -1
+
+The 5-second ``Operation timed out`` message after the first large transfer
+is expected: the tool retries with the short ``download:`` command and should
+receive the ``DATA`` marker (``Got LinuxLoader base addr ...``). If that
+retry is answered with ``FAIL`` instead, the fastboot session is most likely
+stale (test4 ran in the same boot as test3, or in a boot with an earlier
+failed test4 attempt): reboot into a fresh fastboot and run ``-4`` directly,
+without ``-3``.
+
+After the reboot ``./xperable -A`` reports ``unlocked:yes`` / ``secure:no``.
+As with q51, the exploit skips Sony's userdata erase; old encrypted userdata
+may not decrypt after unlock, in which case erase ``metadata`` /
+``userdata`` or reflash full stock firmware. Do not relock after downgrading:
+rollback protection applies and the q44a relock path on the unlocked memory
+layout is untested. See ``docs/q44a-port-static-notes.md`` for the derived
+constant table and the device verification log.
 
 
 SDM630 Oreo Setup (Xperia XA2)

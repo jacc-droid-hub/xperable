@@ -1,0 +1,6 @@
+﻿[+] Starting test1 size = 0xffffffff, offset = 0xffffffff, cmd = 'oem unlock Y'
+      {0000000c->0000000c:OK} "oem unlock Y"
+      {00000040<-00000004:OK} "OKAY"
+[+] Starting test1 size = 0xffffffff, offset = 0xffffffff, cmd = 'reboot'
+      {00000006->00000006:OK} "reboot"
+      {00000040<-00000004:OK} "OKAY"

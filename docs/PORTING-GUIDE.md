@@ -308,6 +308,15 @@ platform generation and Sony firmware family. Likely outcomes:
   for the exact build, `version-bootloader` string, extracted
   `LinuxLoader-*.pe`, and `test2`/`test3` outputs.
 
+**Status note (SO-51A / docomo, 58.0.B.8.107, `LA1.0_Q_44_A`):** a separate
+target `target-q44a.c` (`TARGET_ABL_Q44A`, `LinuxLoader-q44a.pe`) was added
+for the 1 MB-buffer Q-44-A LinuxLoader. **Verified on device (2026-12-29)**:
+after a bootloader-only flash of 58.0.B.8.107 `boot/` onto a locked SO-51A
+(58.2.B.0.520 / S_204), test3 reported `distance = 0x104904` (D = 0x100000),
+test4 patched LinuxLoader successfully, and `oem unlock Y` unlocked the
+phone. The constant table, the five patch sites, the validation results and
+the device log are in `docs/q44a-port-static-notes.md`.
+
 ### Xperia XZ2 Compact / Tama p118 reliability
 
 On an already-unlocked XZ2C (`1310-7079_X_Boot_SDM845_LA2.0_P_118`), the

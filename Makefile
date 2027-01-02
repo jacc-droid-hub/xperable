@@ -38,6 +38,12 @@ ifneq ($(wildcard target-q51.c),)
   DEPENDS += LinuxLoader-q51.pe
 endif
 
+ifneq ($(wildcard target-q44a.c),)
+  DEFINES += TARGET_ABL_Q44A
+  TARGETS += target-q44a.c
+  DEPENDS += LinuxLoader-q44a.pe
+endif
+
 ifneq ($(wildcard target-xa2o.c),)
   DEFINES += TARGET_ABL_XA2O
   TARGETS += target-xa2o.c
@@ -222,15 +228,26 @@ LinuxLoader-q51.pe: $(Q51_SIN)
 	uefi-firmware-parser -b -e -q -o boot/bootloader-q51/abl boot/bootloader-q51/abl_X_BOOT_SM8250_LA1_0_1_Q_51.mbn &>/dev/null
 	cp -p `find boot/bootloader-q51/abl -name section1.pe` $@
 
+# Override Q44A_SIN to use another LA1.0_Q_44_A bootloader variant (e.g. the
+# 85E3 or 5DC1 sin) placed under boot/.
+Q44A_SIN ?= boot/bootloader_X_BOOT_SM8250_LA1_0_Q_44_A_X-FLASH-ALL-A4E9.sin
+
+LinuxLoader-q44a.pe: $(Q44A_SIN)
+	mkdir -p boot/bootloader-q44a
+	tar xf $< -C boot/bootloader-q44a
+	tar xf boot/bootloader-q44a/bootloader.000 -C boot/bootloader-q44a
+	uefi-firmware-parser -b -e -q -o boot/bootloader-q44a/abl boot/bootloader-q44a/abl_X_BOOT_SM8250_LA1_0_Q_44_A.mbn &>/dev/null
+	cp -p `find boot/bootloader-q44a/abl -name section1.pe` $@
+
 clean:
 	rm -rf *-$(CROSS_BUILD).o pe-parse/build-$(CROSS_BUILD)
-	rm -rf boot/bootloader-o77 boot/bootloader-p114 boot/bootloader-p118 boot/bootloader-q207 boot/bootloader-q51
+	rm -rf boot/bootloader-o77 boot/bootloader-p114 boot/bootloader-p118 boot/bootloader-q207 boot/bootloader-q51 boot/bootloader-q44a
 
 distclean: clean
 	rm -rf pe-parse/build-*
 	rm -f *.o
 	rm -f xperable xperable.native xperable.x86_64 xperable.exe xperable.aarch64 xperable.i686
-	rm -f LinuxLoader-o77.pe LinuxLoader-p114.pe LinuxLoader-p118.pe LinuxLoader-q207.pe LinuxLoader-q51.pe boot/xfl-o77.mbn
+	rm -f LinuxLoader-o77.pe LinuxLoader-p114.pe LinuxLoader-p118.pe LinuxLoader-q207.pe LinuxLoader-q51.pe LinuxLoader-q44a.pe boot/xfl-o77.mbn
 
 fullclean: distclean
 	rm -rf pe-parse
